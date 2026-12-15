@@ -39,8 +39,8 @@ async function mockTenantSession(page: Page) {
       { id: 'tenant.form-builder.update', name: 'tenant.form-builder.update' },
     ],
   }));
-  await page.route('**/api/checklists/templates**', route => json(route, { data: [] }));
-  await page.route('**/api/checklists/template-library**', route => json(route, { data: [] }));
+  await page.route('**/api/company/checklists/templates**', route => json(route, { data: [] }));
+  await page.route('**/api/company/checklists/template-library**', route => json(route, { data: [] }));
 }
 
 test('formulario dinamico exibe somente os campos visiveis configurados para o tenant', async ({ page }) => {
@@ -66,8 +66,7 @@ test('formulario dinamico exibe somente os campos visiveis configurados para o t
   await expect(page.getByLabel('Codigo interno oculto')).toHaveCount(0);
 });
 
-test('administrador oculta um campo de Clientes no Form Builder e salva a configuracao', async ({ page }) => {
-  await mockTenantSession(page);
+test('administrador oculta um campo de Clientes no Form Builder e salva a configuracao', async ({ masterPage: page }) => {
 
   const metadata = {
     entity: 'customers',
