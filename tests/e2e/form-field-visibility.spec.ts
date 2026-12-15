@@ -94,7 +94,12 @@ test('administrador oculta um campo de Clientes no Form Builder e salva a config
 
   await page.goto('/settings/form-builder');
   await expect(page.getByRole('heading', { name: 'Configuração de campos' })).toBeVisible();
-  await page.getByRole('link', { name: 'Clientes' }).click();
+  const fieldSettings = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Configuração de campos' }),
+  });
+  await fieldSettings.getByRole('link', { name: /Clientes/ }).click();
+  await expect(page).toHaveURL(/\/settings\/form-builder\/customers$/);
+  await expect(page.getByRole('heading', { name: 'Campos de Clientes' })).toBeVisible();
 
   const requiredVisibility = page.getByRole('switch', { name: 'Exibir Nome' });
   await expect(requiredVisibility).toBeChecked();
