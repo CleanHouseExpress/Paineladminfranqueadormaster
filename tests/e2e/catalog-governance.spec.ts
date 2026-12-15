@@ -113,6 +113,13 @@ test('@smoke governanca de catalogo por unidade aplica aprovacao, visibilidade e
   expect(price.status(), await price.text()).toBe(200);
   expect(Number((await price.json()).data.price)).toBe(77.7);
 
+  // Orders resolve effective prices through Pricing, independently of catalog preferences.
+  const unitPricing = await master.put(`/api/company/pricing/products/${localItem.id}/units/${centroUnitId}`, {
+    data: { sale_price: 77.7, active: true },
+  });
+  expect(unitPricing.status(), await unitPricing.text()).toBe(200);
+  expect(Number((await unitPricing.json()).data.sale_price)).toBe(77.7);
+
   const sale = await master.post('/api/company/sales/orders', {
     data: {
       unit_id: centroUnitId,

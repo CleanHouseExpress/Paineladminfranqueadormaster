@@ -24,16 +24,23 @@ async function mockTenantSession(page: Page) {
     data: { id: 10, name: 'Tenant A', domain: 'tenant-a', plan: 'enterprise', whiteLabel: {} },
   }));
   await page.route('**/api/me/modules**', route => json(route, {
-    data: [{ id: 'customers', slug: 'customers', status: 'active' }],
+    data: [
+      { id: 'customers', slug: 'customers', status: 'active' },
+      { id: 'form-builder', slug: 'form-builder', status: 'active' },
+    ],
   }));
   await page.route('**/api/me/roles', route => json(route, {
     data: [{ id: 1, name: 'Admin Master' }],
   }));
   await page.route('**/api/me/permissions', route => json(route, {
-    data: [{ id: 'tenant.customers.create', name: 'tenant.customers.create' }],
+    data: [
+      { id: 'tenant.customers.create', name: 'tenant.customers.create' },
+      { id: 'tenant.form-builder.view', name: 'tenant.form-builder.view' },
+      { id: 'tenant.form-builder.update', name: 'tenant.form-builder.update' },
+    ],
   }));
-  await page.route('**/api/checklists/templates**', route => json(route, { data: [] }));
-  await page.route('**/api/checklists/template-library**', route => json(route, { data: [] }));
+  await page.route('**/api/company/checklists/templates**', route => json(route, { data: [] }));
+  await page.route('**/api/company/checklists/template-library**', route => json(route, { data: [] }));
 }
 
 test('formulario dinamico exibe somente os campos visiveis configurados para o tenant', async ({ page }) => {
@@ -59,8 +66,7 @@ test('formulario dinamico exibe somente os campos visiveis configurados para o t
   await expect(page.getByLabel('Codigo interno oculto')).toHaveCount(0);
 });
 
-test('administrador oculta um campo de Clientes no Form Builder e salva a configuracao', async ({ page }) => {
-  await mockTenantSession(page);
+test('administrador oculta um campo de Clientes no Form Builder e salva a configuracao', async ({ masterPage: page }) => {
 
   const metadata = {
     entity: 'customers',
@@ -86,8 +92,13 @@ test('administrador oculta um campo de Clientes no Form Builder e salva a config
   });
 
   await page.goto('/settings/form-builder');
-  await expect(page.getByRole('heading', { name: 'Configuração de campos' })).toBeVisible();
-  await page.getByRole('link', { name: 'Clientes' }).click();
+  await expect(page.getByRole('heading', { name: 'Configuração de campos' })).toBeVisible({ timeout: 30000 });
+  const fieldSettings = page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Configuração de campos' }),
+  });
+  await fieldSettings.getByRole('link', { name: /Clientes/ }).click();
+  await expect(page).toHaveURL(/\/settings\/form-builder\/customers$/);
+  await expect(page.getByRole('heading', { name: 'Campos de Clientes' })).toBeVisible({ timeout: 30000 });
 
   const requiredVisibility = page.getByRole('switch', { name: 'Exibir Nome' });
   await expect(requiredVisibility).toBeChecked();

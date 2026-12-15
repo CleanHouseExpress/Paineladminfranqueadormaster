@@ -182,7 +182,7 @@ test('@onboarding inventory guia de estoque integra checklist principal e retoma
     },
   }));
 
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByText('Configurar Estoque')).toBeVisible();
   await expect(page.getByText('Voce ainda nao terminou a configuracao do Estoque.')).toBeVisible();
 
@@ -195,6 +195,6 @@ test('@onboarding inventory guia de estoque integra checklist principal e retoma
   await page.getByTestId('inventory-onboarding-primary-action').click();
   await expect(page.getByTestId('inventory-network-onboarding-wizard')).toBeHidden();
 
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByText('Checklist de implantação')).toBeHidden();
 });
