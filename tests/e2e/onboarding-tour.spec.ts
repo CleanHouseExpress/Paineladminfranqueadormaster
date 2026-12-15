@@ -135,7 +135,7 @@ async function finishTour(page: Page, options: { checkViewport?: boolean } = {})
 test('Tour completion is persisted after reload', async ({ page }) => {
   const settingsState = await setupOnboardingPlatform(page);
 
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByText(/Checklist de implanta/i)).toBeVisible();
   await expect(page.getByText('Fazer tour pela plataforma')).toBeVisible();
 
@@ -156,7 +156,7 @@ test('Tour completion is persisted after reload', async ({ page }) => {
 test('Tour completion remains done when settings read is stale after save', async ({ page }) => {
   await setupOnboardingPlatform(page, { persistSettingsOnPut: false });
 
-  await page.goto('/');
+  await page.goto('/dashboard');
   await expect(page.getByText('Fazer tour pela plataforma')).toBeVisible();
 
   await page.getByRole('button', { name: /Iniciar/i }).click();
@@ -171,7 +171,7 @@ test('Tour cards stay inside the mobile viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await setupOnboardingPlatform(page);
 
-  await page.goto('/');
+  await page.goto('/dashboard');
   await page.getByRole('button', { name: /Iniciar/i }).click();
   await expectTourCardInsideViewport(page);
 

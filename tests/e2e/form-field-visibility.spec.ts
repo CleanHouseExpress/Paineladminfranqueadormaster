@@ -24,13 +24,20 @@ async function mockTenantSession(page: Page) {
     data: { id: 10, name: 'Tenant A', domain: 'tenant-a', plan: 'enterprise', whiteLabel: {} },
   }));
   await page.route('**/api/me/modules**', route => json(route, {
-    data: [{ id: 'customers', slug: 'customers', status: 'active' }],
+    data: [
+      { id: 'customers', slug: 'customers', status: 'active' },
+      { id: 'form-builder', slug: 'form-builder', status: 'active' },
+    ],
   }));
   await page.route('**/api/me/roles', route => json(route, {
     data: [{ id: 1, name: 'Admin Master' }],
   }));
   await page.route('**/api/me/permissions', route => json(route, {
-    data: [{ id: 'tenant.customers.create', name: 'tenant.customers.create' }],
+    data: [
+      { id: 'tenant.customers.create', name: 'tenant.customers.create' },
+      { id: 'tenant.form-builder.view', name: 'tenant.form-builder.view' },
+      { id: 'tenant.form-builder.update', name: 'tenant.form-builder.update' },
+    ],
   }));
   await page.route('**/api/checklists/templates**', route => json(route, { data: [] }));
   await page.route('**/api/checklists/template-library**', route => json(route, { data: [] }));
